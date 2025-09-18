@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THRIVE TALKS Script Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0a0a0a;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #ff4fd8;
+      text-shadow: 0 0 10px #ff4fd8, 0 0 20px #a600ff;
+    }
+    .controls {
+      margin: 20px auto;
+      max-width: 900px;
+      background: #161616;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #ff4fd8;
+      color: #fff;
+    }
+    .scriptBox {
+      margin-top: 20px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      padding: 20px;
+      max-width: 900px;
+    }
+    .script {
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #181818;
+      border-left: 4px solid #ff4fd8;
+    }
+    label {
+      margin-right: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎙️ THRIVE TALKS Script Generator</h1>
+
+  <div class="controls">
+    <label>Category:
+      <select id="category">
+        <option value="ScaryScenarios">ScaryScenarios</option>
+        <option value="Inspiration">Inspiration</option>
+        <option value="Motivation">Motivation</option>
+        <option value="Fun">Fun</option>
+        <option value="JokesComedy">JokesComedy</option>
+        <option value="Advice">Advice</option>
+        <option value="AdviceLifeLessons">AdviceLifeLessons</option>
+        <option value="DidYouKnow">DidYouKnow</option>
+        <option value="DidYouKnow500">DidYouKnow500</option>
+        <option value="DebateDiscussion_500">DebateDiscussion_500</option>
+        <option value="Concerning">Concerning</option>
+        <option value="FunComedy_500">FunComedy_500</option>
+        <option value="FunFactsScience_500">FunFactsScience_500</option>
+        <option value="HealthWellness_500">HealthWellness_500</option>
+        <option value="Motivational_500">Motivational_500</option>
+        <option value="Philosophy_500">Philosophy_500</option>
+        <option value="PoliticsCommentary_500">PoliticsCommentary_500</option>
+        <option value="ProductivityCareer_500">ProductivityCareer_500</option>
+        <option value="RandomCuriosity_500">RandomCuriosity_500</option>
+        <option value="Relationship_500">Relationship_500</option>
+        <option value="SuccessStories_500">SuccessStories_500</option>
+      </select>
+    </label>
+
+    <label>Mode:
+      <select id="mode">
+        <option value="random">Random</option>
+        <option value="sequential">Sequential</option>
+        <option value="specific">Specific Line</option>
+      </select>
+    </label>
+
+    <label>Number:
+      <input type="number" id="count" value="3" min="1" max="20">
+    </label>
+
+    <label id="lineLabel" style="display:none;">Line #:
+      <input type="number" id="lineIndex" value="1" min="1">
+    </label>
+
+    <button onclick="generateScripts()">Generate</button>
+  </div>
+
+  <div id="scriptBox" class="scriptBox">⚡ Scripts will appear here!</div>
+
+  <!-- Load external content -->
+  <script src="scripts_inspiration.js"></script>
+  <script src="scaryScenarios_500.js"></script>
+  <script src="scripts_motivation.js"></script>
+  <script src="scripts_fun.js"></script>
+  <script src="scripts_advice.js"></script>
+  <script src="scripts_didYouKnow.js"></script>
+  <script src="didYouKnow_500.js"></script>
+  <script src="scripts_concerning.js"></script>
+  <script src="scripts_jokesComedy.js"></script>
+  <script src="adviceLifeLessons_500.js"></script>
+  <script src="debateDiscussion_500.js"></script>
+  <script src="funComedy_500.js"></script>
+  <script src="funFactsScience_500.js"></script>
+  <script src="healthWellness_500.js"></script>
+  <script src="motivational_500.js"></script>
+  <script src="philosophy_500.js"></script>
+  <script src="politicsCommentary_500.js"></script>
+  <script src="productivityCareer_500.js"></script>
+  <script src="randomCuriosity_500.js"></script>
+  <script src="relationship_500.js"></script>
+  <script src="successStories_500.js"></script>
+
+  <script>
+    const scripts = {
+      Inspiration: inspirationScripts,
+      Motivation: motivationScripts,
+      Fun: funScripts,
+      JokesComedy: jokesComedyScripts,
+      Advice: adviceScripts,
+      AdviceLifeLessons: adviceLifeLessons_500,
+      DidYouKnow: didYouKnowScripts,
+      DidYouKnow500: didYouKnow_500,
+      DebateDiscussion_500: debateDiscussion_500,
+      ScaryScenarios: scaryScenarios_500,
+      FunComedy_500: funComedy_500,
+      FunFactsScience_500: funFactsScience_500,
+      HealthWellness_500: healthWellness_500,
+      Motivational_500: motivational_500,
+      Philosophy_500: philosophy_500,
+      PoliticsCommentary_500: politicsCommentary_500,
+      ProductivityCareer_500: productivityCareer_500,
+      RandomCuriosity_500: randomCuriosity_500,
+      Relationship_500: relationship_500,
+      SuccessStories_500: successStories_500,
+      Concerning: concerningScripts
+    };
+
+    // Track last index for each category (sequential mode memory)
+    const sequencePointers = {};
+    let lastMode = "random"; // to detect switching back into sequential
+
+    // Toggle line input only when "specific" mode is chosen
+    document.getElementById("mode").addEventListener("change", function() {
+      document.getElementById("lineLabel").style.display =
+        this.value === "specific" ? "inline-block" : "none";
+    });
+
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateScripts() {
+      const category = document.getElementById("category").value;
+      const mode = document.getElementById("mode").value;
+      const count = Math.min(Math.max(parseInt(document.getElementById("count").value), 1), 20);
+      const arr = scripts[category];
+      let output = "";
+
+      if (!arr || arr.length === 0) {
+        document.getElementById("scriptBox").innerHTML = "⚠️ No scripts found for this category.";
+        return;
+      }
+
+      if (mode === "random") {
+        for (let i = 1; i <= count; i++) {
+          output += `<div class="script"><strong>Script ${i}:</strong> ${randomItem(arr)}</div>`;
+        }
+      } 
+      else if (mode === "sequential") {
+        // reset sequence if coming back into sequential mode
+        if (lastMode !== "sequential") {
+          sequencePointers[category] = 0;
+        }
+
+        if (!(category in sequencePointers)) {
+          sequencePointers[category] = 0;
+        }
+
+        let startIndex = sequencePointers[category];
+        for (let i = 0; i < count; i++) {
+          const idx = (startIndex + i) % arr.length;
+          output += `<div class="script"><strong>Script ${i+1}:</strong> ${arr[idx]}</div>`;
+        }
+
+        // move pointer forward for next click
+        sequencePointers[category] = (startIndex + count) % arr.length;
+      } 
+      else if (mode === "specific") {
+        const lineIndex = parseInt(document.getElementById("lineIndex").value) - 1;
+        if (lineIndex >= 0 && lineIndex < arr.length) {
+          output += `<div class="script"><strong>Script:</strong> ${arr[lineIndex]}</div>`;
+        } else {
+          output = "⚠️ Line number out of range.";
+        }
+      }
+
+      document.getElementById("scriptBox").innerHTML = output;
+      lastMode = mode; // track mode for reset logic
+    }
+  </script>
+</body>
+</html>
